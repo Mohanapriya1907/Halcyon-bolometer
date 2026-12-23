@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G0931: Halcyon Bolometer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">G0931</span>
+        <div>
+          <p class="eyebrow">TIDEPOOL RESEARCH UNIT</p>
+          <h1>Halcyon Bolometer</h1>
+        </div>
+      </div>
+      <button id="pauseButton" class="icon-button" type="button" aria-label="Pause game">II</button>
+    </header>
+
+    <section class="game-layout">
+      <aside class="status-panel">
+        <div class="panel-heading">
+          <span>RIG TELEMETRY</span>
+          <span id="levelLabel">01 / 02</span>
+        </div>
+
+        <div class="meter-block">
+          <div class="meter-label">
+            <span>ETHER ENERGY</span>
+            <strong id="energyValue">100%</strong>
+          </div>
+          <div class="meter"><div id="energyFill" class="meter-fill energy"></div></div>
+        </div>
+
+        <div class="meter-block">
+          <div class="meter-label">
+            <span>COOLDOWN</span>
+            <strong id="cooldownValue">READY</strong>
+          </div>
+          <div class="meter"><div id="cooldownFill" class="meter-fill cooldown"></div></div>
+        </div>
+
+        <div class="objective">
+          <p>DISCOVERY TARGET</p>
+          <div class="objective-count">
+            <strong id="foundValue">0</strong>
+            <span>/ <b id="targetValue">3</b></span>
+          </div>
+          <div id="sourceDots" class="source-dots"></div>
+        </div>
+
+        <div class="controls-card">
+          <p>CONTROLS</p>
+          <div><kbd>WASD</kbd><span>Move rig</span></div>
+          <div><kbd>ARROWS</kbd><span>Move rig</span></div>
+          <div><kbd>SPACE</kbd><span>Cast pulse</span></div>
+          <div><kbd>P</kbd><span>Pause</span></div>
+        </div>
+      </aside>
+
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="900" height="600" aria-label="Halcyon Bolometer game area"></canvas>
+        <div id="overlay" class="overlay">
+          <div class="overlay-card">
+            <p id="overlayEyebrow" class="eyebrow">G0931 // HALCYON COVE</p>
+            <h2 id="overlayTitle">Awaken the Rig</h2>
+            <p id="overlayText">Chart the sheltered tidepool and uncover every hidden thermal source.</p>
+            <button id="overlayButton" type="button">Begin Survey</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
