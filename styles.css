@@ -109,7 +109,16 @@ body {
 .controls-card div { display: grid; grid-template-columns: 64px 1fr; align-items: center; margin: 8px 0; color: #9eb1ab; font-size: 11px; }
 kbd { width: fit-content; min-width: 52px; padding: 4px 6px; border: 1px solid #466760; border-radius: 3px; color: var(--cyan); background: #0a2023; text-align: center; font: 700 9px monospace; }
 
-.canvas-wrap { position: relative; height: 600px; border: 1px solid rgba(145, 238, 225, 0.18); overflow: hidden; background: #0a2428; }
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 600px;
+  aspect-ratio: 3 / 2;
+  border: 1px solid rgba(145, 238, 225, 0.18);
+  overflow: hidden;
+  background: #0a2428;
+  touch-action: none;
+}
 canvas { display: block; width: 100%; height: 100%; }
 
 .overlay {
@@ -134,5 +143,5 @@ canvas { display: block; width: 100%; height: 100%; }
   .status-panel { height: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .panel-heading, .objective, .controls-card { grid-column: span 2; }
   .controls-card { display: none; }
-  .canvas-wrap { height: min(600px, 66vh); }
+  .canvas-wrap { height: auto; }
 }

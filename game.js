@@ -32,6 +32,14 @@ const levels = [
   {
     name: "The Glass Shoal",
     player: { x: 170, y: 300 },
+    bolometerNodes: [
+      { x: 390, y: 290, active: true },
+      { x: 680, y: 520, active: true }
+    ],
+    batteries: [
+      { x: 510, y: 260, collected: false },
+      { x: 760, y: 110, collected: false }
+    ],
     sources: [
       { x: 320, y: 150 }, { x: 650, y: 210 }, { x: 560, y: 470 }
     ],
@@ -43,6 +51,16 @@ const levels = [
   {
     name: "The Ember Grotto",
     player: { x: 120, y: 500 },
+    bolometerNodes: [
+      { x: 310, y: 420, active: true },
+      { x: 660, y: 250, active: true },
+      { x: 820, y: 430, active: true }
+    ],
+    batteries: [
+      { x: 250, y: 230, collected: false },
+      { x: 500, y: 430, collected: false },
+      { x: 720, y: 70, collected: false }
+    ],
     sources: [
       { x: 240, y: 130 }, { x: 720, y: 150 }, { x: 620, y: 460 }, { x: 360, y: 330 }
     ],
@@ -61,6 +79,10 @@ const state = {
   cooldown: 0,
   found: 0,
   player: { x: 0, y: 0, r: 18, angle: 0 },
+  mouse: { x: 0, y: 0, down: false },
+  environment: { tidePhase: 0 },
+  bolometerNodes: [],
+  batteries: [],
   sources: [],
   rocks: [],
   pulses: [],
@@ -79,7 +101,10 @@ function loadLevel(index) {
   state.found = 0;
   state.pulses = [];
   state.particles = [];
+  state.environment.tidePhase = 0;
   state.rocks = level.rocks.map(rock => ({ ...rock }));
+  state.bolometerNodes = level.bolometerNodes.map(node => ({ ...node }));
+  state.batteries = level.batteries.map(battery => ({ ...battery }));
   state.sources = level.sources.map(source => ({ ...source, found: false, radius: 62 }));
   updateHud();
 }
@@ -182,8 +207,12 @@ function updatePlayer(dt) {
 function update(dt) {
   if (state.mode !== "playing") return;
 
+  state.environment.tidePhase += dt;
   state.cooldown = Math.max(0, state.cooldown - dt);
   state.energy = Math.min(CONFIG.maxEnergy, state.energy + CONFIG.rechargeRate * dt);
+  if (!state.mouse.down && Math.hypot(state.mouse.x - state.player.x, state.mouse.y - state.player.y) > 1) {
+    state.player.angle = Math.atan2(state.mouse.y - state.player.y, state.mouse.x - state.player.x);
+  }
   updatePlayer(dt);
 
   for (const pulse of state.pulses) {
@@ -202,6 +231,14 @@ function update(dt) {
     if (!source.found) {
       const distance = Math.hypot(state.player.x - source.x, state.player.y - source.y);
       if (distance < state.player.r + 24) discoverSource(source);
+    }
+  }
+
+  for (const battery of state.batteries) {
+    if (!battery.collected &&
+        Math.hypot(state.player.x - battery.x, state.player.y - battery.y) < state.player.r + 14) {
+      battery.collected = true;
+      state.energy = Math.min(CONFIG.maxEnergy, state.energy + 35);
     }
   }
   updateHud();
@@ -288,6 +325,33 @@ function drawSources() {
   }
 }
 
+function drawBolometerNodes() {
+  for (const node of state.bolometerNodes) {
+    const phase = Math.sin(state.environment.tidePhase * 2 + node.x * 0.01);
+    ctx.save();
+    ctx.translate(node.x, node.y);
+    ctx.rotate(state.environment.tidePhase * 0.18);
+    ctx.strokeStyle = "rgba(145, 238, 225, 0.42)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-16 - phase * 2, -16 - phase * 2, 32 + phase * 4, 32 + phase * 4);
+    ctx.fillStyle = "rgba(105, 214, 197, 0.13)";
+    ctx.fillRect(-10, -10, 20, 20);
+    ctx.restore();
+  }
+}
+
+function drawBatteries() {
+  for (const battery of state.batteries) {
+    if (battery.collected) continue;
+    ctx.fillStyle = "#e8c66a";
+    ctx.fillRect(battery.x - 8, battery.y - 12, 16, 24);
+    ctx.fillStyle = "#091b20";
+    ctx.fillRect(battery.x - 5, battery.y - 8, 10, 16);
+    ctx.fillStyle = "#91eee1";
+    ctx.fillRect(battery.x - 3, battery.y - 6, 6, 12);
+  }
+}
+
 function drawPulses() {
   ctx.save();
   ctx.globalCompositeOperation = "screen";
@@ -347,6 +411,8 @@ function drawParticles() {
 function draw() {
   drawBackground();
   drawSources();
+  drawBolometerNodes();
+  drawBatteries();
   drawRocks();
   drawPulses();
   drawParticles();
@@ -371,6 +437,37 @@ window.addEventListener("keydown", event => {
   if (event.code === "KeyP" || event.code === "Escape") togglePause();
 });
 window.addEventListener("keyup", event => { state.keys[event.code] = false; });
+
+function getCanvasPoint(event) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) * (canvas.width / rect.width),
+    y: (event.clientY - rect.top) * (canvas.height / rect.height)
+  };
+}
+
+canvas.addEventListener("pointermove", event => {
+  const point = getCanvasPoint(event);
+  state.mouse.x = point.x;
+  state.mouse.y = point.y;
+  if (state.mode === "playing") {
+    state.player.angle = Math.atan2(point.y - state.player.y, point.x - state.player.x);
+  }
+});
+
+canvas.addEventListener("pointerdown", event => {
+  if (event.button !== 0) return;
+  const point = getCanvasPoint(event);
+  state.mouse.x = point.x;
+  state.mouse.y = point.y;
+  state.mouse.down = true;
+  state.player.angle = Math.atan2(point.y - state.player.y, point.x - state.player.x);
+  castPulse();
+});
+
+canvas.addEventListener("pointerup", () => {
+  state.mouse.down = false;
+});
 
 ui.overlayButton.addEventListener("click", () => {
   if (state.mode === "menu") {
